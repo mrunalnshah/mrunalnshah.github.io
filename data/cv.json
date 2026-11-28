@@ -81,6 +81,12 @@
           "start": "2025-12",
           "end": "2026-05",
           "summary": "Compliance review means reading every clause by hand. I built a system that does the first pass: it checks a legal PDF against your rules, or flags risky clauses on its own with a trained model, and returns every violation highlighted, risk-scored, and explained.",
+          "highlights": ["85% rule detection", "75% auto-detection", "2,000+ labeled sentences"],
+          "results": [
+            { "value": "85%", "label": "rule-based detection" },
+            { "value": "75%", "label": "auto-detection, 4 classes" },
+            { "value": "2,000+", "label": "sentences hand-labeled" }
+          ],
           "quote": "Thank you, Mufid Kaladiya, for guiding every stage, and for the long hours we spent on the architecture, chasing accuracy through OCR, preprocessing and model fine-tuning. And thank you, Silver Touch, HR, and my GLS faculty and dean, for believing in me while I balanced college and work.",
           "details": "pages/silver-touch.json"
         }
@@ -99,6 +105,8 @@
       "id": "books",
       "title": "books & tutorials",
       "thumbnails": true,
+      "booksPage": true,
+      "intro": "Open books that build a subject up from first principles. Free to read.",
       "entries": [
         {
           "id": "ai-from-first-principles",
@@ -106,6 +114,13 @@
           "thumbnail": "assets/cv/ai-from-first-principles.svg",
           "summary": "From the math to the model: build AI from scratch in Python and NumPy, then use the tools that make you fast.",
           "links": { "read": "https://mrunalnshah.github.io/ai-from-first-principles/" }
+        },
+        {
+          "id": "system-design-from-first-principles",
+          "title": "System Design from First Principles",
+          "cover": "SD",
+          "summary": "",
+          "links": { "github": "https://github.com/mrunalnshah/system-design-from-first-principles" }
         }
       ]
     },

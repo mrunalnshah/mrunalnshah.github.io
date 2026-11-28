@@ -1,7 +1,7 @@
 {
   "nav": [
     { "label": "Home", "href": "index.html" },
-    { "label": "AI from First Principles", "href": "https://mrunalnshah.github.io/ai-from-first-principles/" },
+    { "label": "Books", "href": "books.html" },
     { "label": "Projects", "href": "projects.html" },
     { "label": "CV", "href": "cv.html", "alsoCurrentOn": ["entry.html"] }
   ],

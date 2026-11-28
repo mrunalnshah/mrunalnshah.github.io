@@ -1,42 +1,75 @@
 // The home page (index.html), from data/home.json, drawn into
-// <div id="home">. Needs js/data.js.
+// <div id="home">: who I am in one line, a "$ status" box, what I've
+// shipped, a dated log, and the long bio folded under "[+] about me".
+// Needs js/data.js.
 
 (function () {
-  const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
-                  "August", "September", "October", "November", "December"];
+  function heroHTML(home) {
+    return `
+      <section class="home-hero">
+        <img class="home-photo" src="${siteURL(home.photo.src)}" alt="${home.photo.alt}" />
+        <div>
+          <p class="home-greeting">${home.greeting}</p>
+          <p class="home-name">I am <span class="signature">${home.name}</span></p>
+          <h1 class="home-headline"><span class="cv-meta">$</span> ${home.headline}</h1>
+          <p class="cv-meta">${home.tagline}</p>
+        </div>
+      </section>`;
+  }
 
-  // "2026-09-09" -> "[September - 09 - 2026]"
-  function formatNewsDate(date) {
-    const [year, month, day] = date.split("-");
-    return `[${MONTHS[month - 1]} - ${day} - ${year}]`;
+  // "$ status": a few labeled lines on what I'm doing now.
+  function statusHTML(status) {
+    if (!status || !status.lines || status.lines.length === 0) return "";
+    const rows = status.lines.map(
+      (line) => `<div class="box-row"><span class="box-label">${line.label}</span><span>${line.text}</span></div>`
+    );
+    return `
+      <section class="box" aria-label="Status">
+        <div class="box-bar"><span>$ status</span><span>${status.updated ? `updated ${status.updated}` : ""}</span></div>
+        <div class="box-rows">${rows.join("")}</div>
+      </section>`;
+  }
+
+  // "shipped,": one row per thing I built, each with one result.
+  function shippedHTML(shipped) {
+    if (!shipped || shipped.length === 0) return "";
+    const rows = shipped.map(
+      (item) => `
+        <a class="shipped-row" href="${siteURL(item.href)}">
+          <span class="cv-title">${item.title}</span>
+          <span class="cv-meta">${item.result}</span>
+        </a>`
+    );
+    return `<h2 class="rule-heading">shipped,</h2><div class="shipped">${rows.join("")}</div>`;
+  }
+
+  // "log,": dated one-liners, newest first.
+  function logHTML(log) {
+    if (!log || log.length === 0) return "";
+    const rows = log.map(
+      (item) => `<div class="log-row"><span class="log-date">${item.date}</span><span>${item.text}</span></div>`
+    );
+    return `<h2 class="rule-heading">log,</h2><div class="log">${rows.join("")}</div>`;
   }
 
   function render(home) {
-    const currently = home.currently || [];
-    const news = home.news || [];
+    const announcement = home.announcement
+      ? `<h2 class="rule-heading">announcement,</h2><p>${home.announcement}</p>`
+      : "";
+    const about = home.bio
+      ? `<details class="home-more">
+           <summary>about me</summary>
+           <p class="bio">${home.bio}</p>
+         </details>`
+      : "";
 
-    let html = `
-      <img src="${siteURL(home.photo.src)}" alt="${home.photo.alt}" />
-
-      <h2 style="margin-bottom: 0">${home.greeting}</h2>
-      <p style="margin-top: 2px">I am <span class="signature">${home.name}</span>.</p>
-
-      <p class="bio">${home.bio}</p>`;
-
-    if (currently.length > 0) {
-      html += `<h3>currently,</h3>` + currently.map((p) => `<p>${p}</p>`).join("");
-    }
-
-    if (news.length > 0) {
-      const items = news.map((item) => `<p>${formatNewsDate(item.date)} ${item.text}</p><br />`);
-      html += `<h3>news,</h3><div class="news">${items.join("")}</div>`;
-    }
-
-    if (home.announcement) {
-      html += `<h3>announcement</h3><div class="announcement"><p>${home.announcement}</p></div>`;
-    }
-
-    document.getElementById("home").innerHTML = html;
+    document.getElementById("home").innerHTML =
+      heroHTML(home) +
+      statusHTML(home.status) +
+      announcement +
+      shippedHTML(home.shipped) +
+      logHTML(home.log) +
+      about;
   }
 
   loadData("home").then(render);

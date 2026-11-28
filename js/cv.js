@@ -1,11 +1,13 @@
-// Draws pages from data/cv.json. Needs js/data.js. Three kinds of page use
+// Draws pages from data/cv.json. Needs js/data.js. Four kinds of page use
 // this script, and each is recognized by the element it provides:
 //
 //   cv.html, with <div id="cv">: the whole CV, every non-empty section.
 //   projects.html, with <div id="cv-projects">: featured entries, then the
-//     sections marked `projectsPage` as filterable galleries. Each part's
+//     sections marked `projectsPage` as filterable lists. Each part's
 //     id is its section id (or "featured"), so projects.html#research
 //     leads straight to it.
+//   books.html, with <div id="cv-books">: the sections marked `booksPage`,
+//     one cover per book.
 //   entry.html?section=<id>&id=<id>, with <div id="cv-entry">: one entry's
 //     own page, from its `details`: written in cv.json, or, for a long page,
 //     in its own file such as data/pages/silver-touch.json. Lists link here
@@ -72,19 +74,44 @@
     return siteURL(`entry.html?section=${section.id}&id=${entry.id}`);
   }
 
-  // The entry's thumbnail (or the default), linking to its page if it has one.
-  // The default is marked cv-placeholder so it is fitted, not cropped, in
-  // wide boxes.
+  // The entry's picture, linking to its page if it has one: its thumbnail;
+  // else its `cover` text ("SD") on a plain card; else the default
+  // thumbnail, marked cv-placeholder so it is fitted, not cropped.
   function imageHTML(section, entry, className) {
-    const src = siteURL(entry.thumbnail || CV.defaultThumbnail);
-    const classes = entry.thumbnail ? className : `${className} cv-placeholder`;
-    const img = `<img class="${classes}" src="${src}" alt="" loading="lazy" />`;
+    let face;
+    if (!entry.thumbnail && entry.cover) {
+      face = `<span class="${className} cv-cover" aria-hidden="true">${entry.cover}</span>`;
+    } else {
+      const src = siteURL(entry.thumbnail || CV.defaultThumbnail);
+      const classes = entry.thumbnail ? className : `${className} cv-placeholder`;
+      face = `<img class="${classes}" src="${src}" alt="" loading="lazy" />`;
+    }
     const page = pageURL(section, entry);
-    return page ? `<a href="${page}" tabindex="-1">${img}</a>` : img;
+    return page ? `<a href="${page}" tabindex="-1">${face}</a>` : face;
   }
 
   function summaryHTML(entry) {
     return entry.summary ? `<p>${entry.summary}</p>` : "";
+  }
+
+  // "85% rule detection · 75% auto-detection": an entry's results at a
+  // glance, as small tags under its summary.
+  function highlightsHTML(entry) {
+    if (!entry.highlights || entry.highlights.length === 0) return "";
+    return `<p class="cv-tags">${entry.highlights.map((h) => `<span>${h}</span>`).join("")}</p>`;
+  }
+
+  // "jump to: [education] [awards] ...": links to each part of a page.
+  function jumpHTML(parts) {
+    const links = parts.map(([id, title]) => `[<a href="#${id}">${title}</a>]`);
+    return `<p class="cv-meta">jump to: ${links.join(" ")}</p>`;
+  }
+
+  // A "jump to" link opens its part, in case it was hidden.
+  function openJumpTarget(event) {
+    const jump = event.target.closest('a[href^="#"]');
+    const part = jump && document.getElementById(jump.hash.slice(1));
+    if (part) part.open = true;
   }
 
   // A part of a page that hides and shows from its heading, e.g. "[-] education,"
@@ -132,6 +159,7 @@
     const text = `
       ${factsHTML(entry, "span")}
       ${summaryHTML(entry)}
+      ${highlightsHTML(entry)}
       ${linksHTML(entry.links, pageURL(section, entry))}`;
 
     if (!section.thumbnails) {
@@ -146,7 +174,8 @@
   }
 
   function renderCV(container) {
-    let html = "";
+    const sections = sectionsWithEntries();
+    let html = jumpHTML(sections.map((s) => [s.id, s.title]));
 
     if (CV.pdf) {
       html += `<p class="cv-meta">[<a href="${siteURL(CV.pdf)}">pdf</a>]</p>`;
@@ -155,7 +184,7 @@
     // Each section hides and shows from its heading. Inside it, ungrouped
     // entries are always shown; each group starts collapsed so the page stays
     // short, and readers open only what interests them.
-    for (const section of sectionsWithEntries()) {
+    for (const section of sections) {
       const contents = groupEntries(section.entries).map(([group, entries]) => {
         const list = entries.map((entry) => entryHTML(section, entry)).join("");
         return group
@@ -169,14 +198,16 @@
     }
 
     container.innerHTML = html;
+    container.addEventListener("click", openJumpTarget);
     showPartInURL();
   }
 
   // ---- projects.html -----------------------------------------------------
 
   // Featured entries first, as large cards, then each `projectsPage`
-  // section as a gallery that can be filtered by group. "jump to" links at
-  // the top lead to each part, and each part hides or shows from its heading.
+  // section as a list of [thumbnail | text] rows that can be filtered by
+  // group. "jump to" links at the top lead to each part, and each part hides
+  // or shows from its heading.
   function renderProjects(container) {
     const sections = sectionsWithEntries((s) => s.projectsPage);
     const featured = sections.flatMap((s) =>
@@ -189,12 +220,8 @@
       parts.push(["featured", "featured", featured.join("")]);
     }
     for (const section of sections) {
-      const tiles = section.entries.map((entry) => tileHTML(section, entry)).join("");
-      parts.push([
-        section.id,
-        section.title,
-        filtersHTML(section.entries) + `<div class="cv-gallery">${tiles}</div>`,
-      ]);
+      const rows = section.entries.map((entry) => rowHTML(section, entry)).join("");
+      parts.push([section.id, section.title, filtersHTML(section.entries) + rows]);
     }
 
     if (parts.length === 0) {
@@ -202,10 +229,8 @@
       return;
     }
 
-    const jump = parts.map(([id, title]) => `[<a href="#${id}">${title}</a>]`);
     container.innerHTML =
-      `<p class="cv-meta">jump to: ${jump.join(" ")}</p>` +
-      parts.map(([id, title, contents]) => partHTML(id, title, contents)).join("");
+      jumpHTML(parts) + parts.map(([id, title, contents]) => partHTML(id, title, contents)).join("");
 
     container.addEventListener("click", onProjectsClick);
     showPartInURL();
@@ -227,17 +252,21 @@
       </div>`;
   }
 
-  // One gallery tile: photo on top, then group and dates, title, summary,
-  // and links. `data-group` is what the filters match against.
-  function tileHTML(section, entry) {
-    const meta = [entry.group, formatDates(entry)].filter(Boolean).join(" · ");
+  // One row: thumbnail left; title and group, summary, highlights, and links
+  // right. `data-group` is what the filters match against.
+  function rowHTML(section, entry) {
     return `
-      <div class="cv-tile" data-group="${entry.group || ""}">
-        ${imageHTML(section, entry, "cv-tile-img")}
-        ${meta ? `<div class="cv-meta cv-small">${meta}</div>` : ""}
-        <div class="cv-title">${entry.title}</div>
-        ${summaryHTML(entry)}
-        ${linksHTML(entry.links, pageURL(section, entry))}
+      <div class="cv-entry cv-card cv-row-item" data-group="${entry.group || ""}">
+        ${imageHTML(section, entry, "cv-thumb")}
+        <div>
+          <div class="cv-row">
+            <span class="cv-title">${entry.title}</span>
+            <span class="cv-meta">${entry.group || formatDates(entry)}</span>
+          </div>
+          ${summaryHTML(entry)}
+          ${highlightsHTML(entry)}
+          ${linksHTML(entry.links, pageURL(section, entry))}
+        </div>
       </div>`;
   }
 
@@ -262,18 +291,45 @@
       for (const b of part.querySelectorAll("[data-filter]")) {
         b.setAttribute("aria-pressed", b === button);
       }
-      for (const tile of part.querySelectorAll(".cv-tile")) {
-        tile.hidden = group !== "" && tile.dataset.group !== group;
+      for (const row of part.querySelectorAll("[data-group]")) {
+        row.hidden = group !== "" && row.dataset.group !== group;
       }
       return;
     }
+    openJumpTarget(event);
+  }
 
-    // A "jump to" link opens its part in case it was hidden.
-    const jump = event.target.closest('a[href^="#"]');
-    if (jump) {
-      const part = document.getElementById(jump.hash.slice(1));
-      if (part) part.open = true;
+  // ---- books.html --------------------------------------------------------
+
+  // Every entry of the sections marked `booksPage`, as a cover, a title, a
+  // line, and links, under the section's `intro`. The cover links to the
+  // book's first link.
+  function renderBooks(container) {
+    const sections = sectionsWithEntries((s) => s.booksPage);
+    if (sections.length === 0) {
+      container.innerHTML = `<p class="cv-meta">Coming soon.</p>`;
+      return;
     }
+    container.innerHTML = sections.map((section) => `
+      ${section.intro ? `<p class="cv-meta">${section.intro}</p>` : ""}
+      <div class="books">${section.entries.map(bookHTML).join("")}</div>`).join("");
+  }
+
+  function bookHTML(book) {
+    const href = Object.values(book.links || {}).find(Boolean);
+    const face = book.thumbnail
+      ? `<img src="${siteURL(book.thumbnail)}" alt="" loading="lazy" />`
+      : `<span class="book-mark">${book.cover || ""}</span>`;
+    const cover = href
+      ? `<a class="book-cover" href="${siteURL(href)}" aria-label="${book.title}">${face}</a>`
+      : `<div class="book-cover">${face}</div>`;
+    return `
+      <article class="book">
+        ${cover}
+        <h3 class="cv-title">${book.title}</h3>
+        ${summaryHTML(book)}
+        ${linksHTML(book.links)}
+      </article>`;
   }
 
   // ---- entry.html --------------------------------------------------------
@@ -298,6 +354,7 @@
       ${entry.thumbnail ? `<img class="cv-photo" src="${siteURL(entry.thumbnail)}" alt="" />` : ""}
       ${factsHTML(entry, "h2")}
       ${linksHTML(entry.links)}
+      ${resultsHTML(entry)}
       ${quoteHTML(entry)}
       <article class="cv-body"></article>`;
     container.addEventListener("click", onFigureClick);
@@ -322,6 +379,19 @@
       items.push(`[<a href="${siteURL(`projects.html#${section.id}`)}">← projects</a>]`);
     }
     return `<p class="cv-meta cv-back">${items.join(" ")}</p>`;
+  }
+
+  // "$ result": an entry's headline numbers, first thing on its page.
+  function resultsHTML(entry) {
+    if (!entry.results || entry.results.length === 0) return "";
+    const cells = entry.results.map(
+      (r) => `<div class="box-number"><strong>${r.value}</strong><span>${r.label}</span></div>`
+    );
+    return `
+      <section class="box cv-results" aria-label="Results">
+        <div class="box-bar"><span>$ result</span></div>
+        <div class="box-numbers">${cells.join("")}</div>
+      </section>`;
   }
 
   // A few lines in the author's own words, centered above an entry's
@@ -422,6 +492,7 @@
   const pages = [
     ["cv", renderCV],
     ["cv-projects", renderProjects],
+    ["cv-books", renderBooks],
     ["cv-entry", renderEntry],
   ];
 

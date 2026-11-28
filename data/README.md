@@ -38,17 +38,25 @@ pages and `js/` only display them.
 
 ## home.json
 
+The home page reads top to bottom as a build log: who you are in one line,
+what you're doing now, what you've shipped, and a dated log. The long bio
+folds under "[+] about me".
+
 | Field          | What it is                                                          |
 | -------------- | ------------------------------------------------------------------- |
 | `photo`        | `{ "src": "assets/prof_pic.jpg", "alt": "mrunal" }`                 |
-| `greeting`     | the heading, e.g. `"bello globo,"`                                  |
-| `name`         | shown in the signature font after "I am"                            |
-| `bio`          | the intro paragraph (HTML allowed, e.g. the BANG! tooltip)          |
-| `currently`    | paragraphs under "currently,"                                       |
-| `news`         | `[{ "date": "2026-09-09", "text": "..." }]`, newest first, shown as `[September - 09 - 2026] ...` |
-| `announcement` | text under "announcement"; `""` hides it                            |
+| `greeting`     | the first line, e.g. `"bello globo,"`                               |
+| `name`         | the second line, "I am" then your name in the signature font        |
+| `headline`     | one sentence, large: `"I build end-to-end AI systems."`             |
+| `tagline`      | one line under it, e.g. `"ML/AI engineer · M.S. in AI · always learning"` |
+| `status`       | the `$ status` box: `{ "updated": "Nov 2026", "lines": [{ "label": "writing", "text": "..." }] }`. Text may hold links |
+| `shipped`      | `[{ "title": "...", "result": "85% accuracy", "href": "entry.html?section=experience&id=silver-touch" }]`: one row each, name left, result right |
+| `log`          | `[{ "date": "2026-10", "text": "..." }]`, newest first, one line each |
+| `bio`          | the long intro, folded under "[+] about me" (HTML allowed, e.g. the BANG! tooltip) |
+| `announcement` | a short notice under the status box; `""` hides it                  |
 
-A list left empty (`[]`) hides its heading.
+A list left empty (`[]`) hides its heading. Keep each line to one line: the
+details belong on the CV and the entries' own pages.
 
 ## cv.json
 
@@ -74,6 +82,8 @@ A list left empty (`[]`) hides its heading.
 | `title`        | the heading, e.g. `"awards & fellowships"`                        |
 | `thumbnails`   | optional: `true` shows entries as [photo \| text] on the CV       |
 | `projectsPage` | optional: `true` also lists the section on the projects page      |
+| `booksPage`    | optional: `true` lists the section on the books page, one cover per entry |
+| `intro`        | optional: a line shown above the section on the books page        |
 | `entries`      | the entries, in the order listed (put the newest first)           |
 
 ### An entry
@@ -90,6 +100,9 @@ A list left empty (`[]`) hides its heading.
 | `group`     | optional: a sub-group, e.g. `"Safety AI"`. Collapsible on the CV, a filter on the projects page |
 | `summary`   | optional: a line or two shown in lists                               |
 | `thumbnail` | optional: a picture, e.g. `"assets/cv/my-project.png"`               |
+| `cover`     | optional: short text shown large in place of a picture, e.g. `"SD"`, when there's no `thumbnail` |
+| `highlights`| optional: results as small tags in lists, e.g. `["85% rule detection", "2,000+ labeled sentences"]` |
+| `results`   | optional: headline numbers in a `$ result` box at the top of the entry's page, e.g. `[{ "value": "85%", "label": "rule-based detection" }]` |
 | `links`     | optional: `{ "paper": "https://...", "code": "https://..." }`, shown as `[paper] [code]` in that order. Research usually has paper and code; projects live and code. A link left as `""` is a placeholder and stays hidden until it has a URL |
 | `featured`  | optional, in `projectsPage` sections: `true` puts it at the top of the projects page as a large card |
 | `quote`     | optional: 2–3 lines in your own words (the people, what it taught you), shown centered in quotes at the top of the entry's page, signed with `author`. `""` hides it |

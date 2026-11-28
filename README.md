@@ -21,8 +21,8 @@ All text lives in `data/`. You don't need to touch the HTML or JS.
 | File              | Controls                                              |
 | ----------------- | ----------------------------------------------------- |
 | `data/site.json`  | nav tabs and social links                             |
-| `data/home.json`  | home page: photo, bio, currently, news                |
-| `data/cv.json`    | CV and projects page: every entry, in short           |
+| `data/home.json`  | home page: headline, status, shipped, log, bio        |
+| `data/cv.json`    | CV, projects, and books pages: every entry, in short  |
 | `data/pages/`     | long "learn more" pages, one file per entry           |
 
 Every field is explained, with examples, in [data/README.md](data/README.md).
@@ -38,7 +38,7 @@ Images go in `assets/`.
 ## Layout
 
 ```
-index.html, cv.html, projects.html, entry.html   page shells
+index.html, books.html, projects.html, cv.html, entry.html   page shells
 data/     content (JSON)
 js/       draws the pages from data/
 assets/   images and fonts
