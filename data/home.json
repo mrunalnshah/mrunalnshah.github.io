@@ -3,7 +3,7 @@
   "greeting": "bello globo,",
   "name": "mrunalnshah",
   "headline": "I build end-to-end systems.",
-  "tagline": "ML/AI engineer · M.S. in AI at Northeastern · always learning",
+  "tagline": "ML/AI engineer · M.S. in AI at Northeastern",
 
   "status": {
     "updated": "Nov 2026",
@@ -30,7 +30,7 @@
     { "date": "2026-01", "text": "Samsung Fellowship (Grade 2), Cohort 7" }
   ],
 
-  "bio": "I read, code, listen, eat, and lose hours playing games. I'm the kind of person who gets obsessed with ideas, projects, late-night conversations, and anything that feels alive — anything with a little <span class='bang' tabindex='0'>BANG! <span class='bang-tooltip'> (qu)Bit, Atoms, Neurons, Genes</span></span> Treks, cold winds, long roads, and snowy mountains are my system reboot. I'm spiritual but in my own way, and just a normal fedora user. Let's talk about \"you\"! but before that, let me finish myself.",
+  "bio": "I read, code, listen, eat, and lose hours playing games. I'm the kind of person who gets obsessed with ideas, projects, late-night conversations, and anything that feels alive — anything with a little <span class='bang' tabindex='0'>BANG! <span class='bang-tooltip'> (qu)Bit, Atoms, Neurons, Genes</span></span> Treks, cold winds, long roads, and snowy mountains are my system reboot. I'm spiritual but in my own way, and just a normal fedora user.",
 
   "announcement": ""
 }
